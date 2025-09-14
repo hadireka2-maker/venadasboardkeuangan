@@ -1248,14 +1248,157 @@ const Clients: React.FC<ClientsProps> = ({ clients, setClients, projects, setPro
         }
         return null;
     };
+
+    // Open a clean, full-page A4 print view for the current invoice
+    const openInvoicePrintPage = () => {
+        if (!documentToView || documentToView.type !== 'invoice' || !clientForDetail) return;
+        const project = documentToView.project;
+        const selectedPackage = packages.find(p => p.id === project.packageId);
+        const subtotal = project.totalCost + (project.discountAmount || 0);
+        const remaining = project.totalCost - project.amountPaid;
+        const nowStr = new Date().toLocaleDateString('id-ID');
+
+        // Inline CSS: strictly scoped for A4, ensuring colors and layout print correctly
+        const styles = `
+            <style>
+              @page { size: A4 portrait; margin: 12mm; }
+              html, body { padding:0; margin:0; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; color:#0f172a; }
+              body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+              .wrap { max-width: 190mm; margin: 10mm auto 0 auto; }
+              .card { background:#ffffff; }
+              .muted { color:#64748b; }
+              .header { display:flex; justify-content:space-between; gap:16px; margin-bottom:32px; }
+              .logo { max-height:40px; max-width:160px; object-fit:contain; }
+              h1.title { font-size:28px; letter-spacing:2px; text-transform:uppercase; color:#94a3b8; margin:0; }
+              .grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:16px; }
+              .box { background:#f8fafc; border-radius:12px; padding:16px; }
+              .badge { background:#2563eb; color:#fff; border-radius:12px; padding:16px; }
+              .badge h3 { margin:0 0 6px 0; font-size:11px; text-transform:uppercase; color:#bfdbfe; }
+              .badge .amount { font-weight:800; font-size:26px; }
+              table { width:100%; border-collapse:collapse; }
+              thead th { font-size:11px; color:#64748b; text-transform:uppercase; text-align:left; padding:12px; border-bottom:2px solid #e2e8f0; }
+              tbody td { padding:12px; vertical-align:top; }
+              .right { text-align:right; }
+              .center { text-align:center; }
+              .totals { display:flex; justify-content:space-between; gap:24px; margin-top:24px; }
+              .sig { height:90px; border:1px dashed #cbd5e1; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size:12px; }
+              .sum .row { display:flex; justify-content:space-between; font-size:14px; margin:6px 0; }
+              .sum .row.total { font-weight:700; border-top:2px solid #cbd5e1; padding-top:8px; margin-top:8px; }
+              footer { margin-top:28px; padding-top:16px; border-top:2px solid #e2e8f0; }
+              .bar { width:100%; height:8px; background:#2563eb; border-radius:6px; margin-top:16px; }
+              /* repeat table header */
+              @media print { thead { display: table-header-group; } }
+            </style>`;
+
+        const addOnRows = project.addOns.map(addon => `
+            <tr>
+              <td>- ${addon.name}</td>
+              <td class="center">1</td>
+              <td class="right">${formatCurrency(addon.price)}</td>
+              <td class="right">${formatCurrency(addon.price)}</td>
+            </tr>
+        `).join('');
+
+        const html = `<!doctype html><html><head><meta charset="utf-8"/>${styles}</head>
+          <body>
+            <div class="wrap">
+              <div class="card">
+                <div class="header">
+                  <div>
+                    ${userProfile.logoBase64 ? `<img class="logo" src="${userProfile.logoBase64}" alt="Logo"/>` : `<div style="font-weight:800;font-size:22px;">${userProfile.companyName}</div>`}
+                    <div class="muted" style="font-size:12px;">${userProfile.address || ''}</div>
+                    <div class="muted" style="font-size:12px;">${userProfile.phone || ''} | ${userProfile.email || ''}</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <h1 class="title">INVOICE</h1>
+                    <div class="muted" style="font-size:12px;">No: <strong>INV-${project.id.slice(-6)}</strong></div>
+                    <div class="muted" style="font-size:12px;">Tanggal: <strong>${nowStr}</strong></div>
+                  </div>
+                </div>
+
+                <div class="grid">
+                  <div class="box">
+                    <div style="font-size:11px; text-transform:uppercase; color:#94a3b8; margin-bottom:6px;">Ditagihkan Kepada</div>
+                    <div style="font-weight:700;">${clientForDetail.name}</div>
+                    <div class="muted" style="font-size:12px;">${clientForDetail.email}</div>
+                    <div class="muted" style="font-size:12px;">${clientForDetail.phone}</div>
+                  </div>
+                  <div class="box">
+                    <div style="font-size:11px; text-transform:uppercase; color:#94a3b8; margin-bottom:6px;">Diterbitkan Oleh</div>
+                    <div style="font-weight:700;">${userProfile.companyName}</div>
+                    <div class="muted" style="font-size:12px;">${userProfile.email}</div>
+                    <div class="muted" style="font-size:12px;">${userProfile.phone}</div>
+                  </div>
+                </div>
+
+                <div class="badge">
+                  <h3>Sisa Tagihan</h3>
+                  <div class="amount">${formatCurrency(remaining)}</div>
+                  <div style="font-size:12px; color:#bfdbfe; margin-top:4px;">Jatuh Tempo: ${new Date(project.date).toLocaleDateString('id-ID', { year:'numeric', month:'long', day:'numeric' })}</div>
+                </div>
+
+                <div style="margin-top:16px;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Deskripsi</th><th class="center">Jml</th><th class="right">Harga</th><th class="right">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><div style="font-weight:600;">${project.packageName}</div><div class="muted" style="font-size:12px;">${(selectedPackage?.digitalItems || []).join(', ')}</div></td>
+                        <td class="center">1</td>
+                        <td class="right">${formatCurrency(selectedPackage?.price || 0)}</td>
+                        <td class="right">${formatCurrency(selectedPackage?.price || 0)}</td>
+                      </tr>
+                      ${addOnRows}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="totals">
+                  <div style="flex:1;">
+                    <div style="font-weight:600; color:#475569; margin-bottom:6px;">Tanda Tangan</div>
+                    ${project.invoiceSignature ? `<img src="${project.invoiceSignature}" style="height:80px;object-fit:contain;"/>` : `<div class="sig">Belum Ditandatangani</div>`}
+                  </div>
+                  <div class="sum" style="flex:1; font-size:14px;">
+                    <div class="row"><span class="muted">Subtotal</span><span><strong>${formatCurrency(subtotal)}</strong></span></div>
+                    ${project.discountAmount && project.discountAmount > 0 ? `<div class="row"><span class="muted">Diskon</span><span style="color:#16a34a;">-${formatCurrency(project.discountAmount)}</span></div>` : ''}
+                    <div class="row"><span class="muted">Telah Dibayar</span><span>-${formatCurrency(project.amountPaid)}</span></div>
+                    <div class="row total"><span>Sisa Tagihan</span><span>${formatCurrency(remaining)}</span></div>
+                  </div>
+                </div>
+
+                <footer>
+                  ${userProfile.termsAndConditions ? `<div style="margin-bottom:12px;"><div style="font-weight:600; color:#475569; margin-bottom:6px;">Syarat & Ketentuan</div><div class="muted" style="font-size:12px; white-space:pre-wrap;">${userProfile.termsAndConditions.replace(/📜|💰|⏱|📦/g, '')}</div></div>` : ''}
+                  <div class="muted" style="font-size:12px; text-align:center;">Jika ada pertanyaan, hubungi kami di ${userProfile.phone || ''}</div>
+                  <div class="bar"></div>
+                </footer>
+              </div>
+            </div>
+            <script>window.onload=()=>{window.print(); setTimeout(()=>window.close(), 300);};</script>
+          </body></html>`;
+
+        const w = window.open('', '_blank');
+        if (w) {
+            w.document.open();
+            w.document.write(html);
+            w.document.close();
+        }
+    };
     
     return (
         <div className="space-y-6">
             <PageHeader title="Manajemen Klien" subtitle="Kelola semua klien, proyek, dan pembayaran mereka.">
                 <div className="flex items-center gap-2">
                     <button onClick={() => setIsInfoModalOpen(true)} className="button-secondary">Pelajari Halaman Ini</button>
-                    <button onClick={() => setIsBookingFormShareModalOpen(true)} className="button-secondary inline-flex items-center gap-2">
-                        <Share2Icon className="w-4 h-4" /> Bagikan Form Booking
+                    <button 
+                        onClick={() => setIsBookingFormShareModalOpen(true)} 
+                        className="button-secondary inline-flex items-center justify-center gap-2"
+                        aria-label="Bagikan Form Booking"
+                        title="Bagikan Form Booking"
+                    >
+                        <Share2Icon className="w-4 h-4" /> Bagikan
                     </button>
                     <button onClick={() => handleOpenModal('add')} className="button-primary inline-flex items-center gap-2">
                         <PlusIcon className="w-5 h-5"/> Tambah Klien & Proyek
@@ -1443,7 +1586,9 @@ const Clients: React.FC<ClientsProps> = ({ clients, setClients, projects, setPro
                     {documentToView && !documentToView[documentToView.type === 'invoice' ? 'project' : 'transaction'].vendorSignature && (
                         <button type="button" onClick={() => setIsSignatureModalOpen(true)} className="button-secondary">Tanda Tangani</button>
                     )}
-                    <button type="button" onClick={() => window.print()} className="button-primary inline-flex items-center gap-2"><PrinterIcon className="w-4 h-4"/> Cetak</button>
+                    {documentToView?.type === 'invoice' && (
+                        <button type="button" onClick={openInvoicePrintPage} className="button-primary inline-flex items-center gap-2"><PrinterIcon className="w-4 h-4"/> Cetak/PDF</button>
+                    )}
                 </div>
             </Modal>
     
@@ -1456,8 +1601,22 @@ const Clients: React.FC<ClientsProps> = ({ clients, setClients, projects, setPro
                     <div id="clients-booking-form-qrcode" className="p-4 bg-white rounded-lg inline-block mx-auto"></div>
                     <p className="text-xs text-brand-text-secondary mt-4 break-all">{bookingFormUrl}</p>
                     <div className="flex items-center gap-2 mt-6">
-                        <button onClick={copyBookingLinkToClipboard} className="button-secondary w-full">Salin Tautan</button>
-                        <button onClick={downloadBookingQrCode} className="button-primary w-full">Unduh QR</button>
+                        <button 
+                            onClick={copyBookingLinkToClipboard} 
+                            className="button-secondary w-full"
+                            aria-label="Salin tautan formulir booking"
+                            title="Salin tautan"
+                        >
+                            Salin Tautan
+                        </button>
+                        <button 
+                            onClick={downloadBookingQrCode} 
+                            className="button-primary w-full inline-flex items-center justify-center gap-2"
+                            aria-label="Unduh kode QR formulir booking"
+                            title="Unduh QR"
+                        >
+                            Unduh QR
+                        </button>
                     </div>
                 </div>
             </Modal>
@@ -1467,7 +1626,14 @@ const Clients: React.FC<ClientsProps> = ({ clients, setClients, projects, setPro
                         <div id="client-portal-qrcode" className="p-4 bg-white rounded-lg inline-block mx-auto"></div>
                         <p className="text-xs text-brand-text-secondary mt-4 break-all">{qrModalContent.url}</p>
                         <div className="flex items-center gap-2 mt-6">
-                            <button onClick={() => { navigator.clipboard.writeText(qrModalContent.url); showNotification('Tautan berhasil disalin!'); }} className="button-secondary w-full">Salin Tautan</button>
+                            <button 
+                                onClick={() => { navigator.clipboard.writeText(qrModalContent.url); showNotification('Tautan berhasil disalin!'); }} 
+                                className="button-secondary w-full"
+                                aria-label="Salin tautan portal klien"
+                                title="Salin tautan"
+                            >
+                                Salin Tautan
+                            </button>
                             <button onClick={() => {
                                 const canvas = document.querySelector('#client-portal-qrcode canvas') as HTMLCanvasElement;
                                 if (canvas) {
@@ -1476,7 +1642,7 @@ const Clients: React.FC<ClientsProps> = ({ clients, setClients, projects, setPro
                                     link.href = canvas.toDataURL();
                                     link.click();
                                 }
-                            }} className="button-primary w-full">Unduh QR</button>
+                            }} className="button-primary w-full inline-flex items-center justify-center gap-2" aria-label="Unduh kode QR portal klien" title="Unduh QR">Unduh QR</button>
                         </div>
                     </div>
                 </Modal>

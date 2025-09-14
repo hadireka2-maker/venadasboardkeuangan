@@ -38,10 +38,11 @@ const StatCard: React.FC<StatCardProps> = ({
   return (
     <div className="
       bg-brand-surface 
-      p-3 sm:p-4 md:p-6 
+      p-2 sm:p-3 md:p-3 
       rounded-2xl 
-      flex items-start 
-      gap-3 sm:gap-4 md:gap-5 
+      flex flex-row 
+      items-center 
+      gap-2 sm:gap-3 md:gap-3 
       shadow-soft
       border border-brand-border/50 
       hover:shadow-lg 
@@ -68,9 +69,9 @@ const StatCard: React.FC<StatCardProps> = ({
       
       {/* Enhanced Icon Container */}
       <div className={`
-        w-12 h-12 
-        sm:w-14 sm:h-14 
-        md:w-16 md:h-16 
+        w-10 h-10 
+        sm:w-12 sm:h-12 
+        md:w-14 md:h-14 
         rounded-2xl
         flex items-center justify-center 
         flex-shrink-0 
@@ -93,35 +94,36 @@ const StatCard: React.FC<StatCardProps> = ({
           transition-transform duration-1000
         " />
         <div className="
-          w-5 h-5 
-          sm:w-6 sm:h-6 
-          md:w-7 md:h-7
+          w-8 h-8 
+          sm:w-9 sm:h-9 
+          md:w-10 md:h-10
           relative z-10
+          flex items-center justify-center
         ">
           {icon}
         </div>
       </div>
       
       {/* Enhanced Content Area */}
-      <div className="flex-grow overflow-hidden min-w-0 relative z-10">
+      <div className="flex-grow overflow-hidden min-w-0 relative z-10 w-full">
         <p className="
-          text-xs sm:text-sm 
+          text-[11px] sm:text-sm 
           text-brand-text-secondary 
           font-medium 
-          truncate
+          whitespace-normal break-words
           mb-1 sm:mb-2
           leading-tight
         ">
           {title}
         </p>
         
-        <div className="flex items-end gap-2 flex-wrap mb-1">
+        <div className="flex items-end gap-1.5 flex-wrap mb-0.5 justify-start">
           <p className="
-            text-lg sm:text-xl md:text-2xl lg:text-3xl 
+            text-lg sm:text-xl md:text-2xl 
             font-bold 
             text-brand-text-light 
             break-words 
-            leading-none
+            leading-tight
             group-hover:text-brand-accent
             transition-colors duration-300
           ">
@@ -131,13 +133,13 @@ const StatCard: React.FC<StatCardProps> = ({
           {change && (
             <div className={`
               flex items-center 
-              text-xs sm:text-sm 
+              text-[10px] sm:text-xs 
               font-semibold 
               ${changeColor}
               gap-1
               bg-white/50
               dark:bg-black/20
-              px-2 py-1
+              px-1.5 py-0.5 sm:px-2 sm:py-1
               rounded-full
               shadow-sm
             `}>
@@ -153,7 +155,7 @@ const StatCard: React.FC<StatCardProps> = ({
         
         {subtitle && (
           <p className="
-            text-xs sm:text-sm 
+            text-sm sm:text-base 
             text-brand-text-secondary 
             mt-1 sm:mt-2
             line-clamp-2

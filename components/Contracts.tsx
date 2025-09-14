@@ -361,6 +361,113 @@ const Contracts: React.FC<ContractsProps> = ({ contracts, setContracts, clients,
             </div>
         );
     };
+
+    // Full-page A4 print (admin Contracts)
+    const openContractPrintPage = (contract: Contract | null) => {
+        if (!contract) return;
+        const project = projects.find(p => p.id === contract.projectId);
+        const client = clients.find(c => c.id === contract.clientId);
+        if (!project || !client) return;
+
+        const styles = `
+          <style>
+            @page { size: A4 portrait; margin: 12mm; }
+            html, body { padding:0; margin:0; font-family: Georgia, 'Times New Roman', serif; color:#0f172a; line-height:1.6; }
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .wrap { max-width: 190mm; margin: 10mm auto 0 auto; }
+            h2 { font-size: 18px; margin: 0 0 4px 0; text-align:center; }
+            h3 { font-size: 16px; margin: 0 0 16px 0; text-align:center; }
+            h4 { font-size: 14px; margin: 12px 0; text-align:center; }
+            .muted { color:#475569; }
+            table { border-collapse: collapse; }
+            td { padding: 2px 4px; vertical-align: top; }
+            .section { margin: 10px 0; }
+            .sigwrap { display:flex; justify-content:space-between; align-items:flex-end; margin-top:32px; }
+            .sigbox { text-align:center; width:45%; }
+            .sigimg { height: 90px; object-fit: contain; }
+            .sigline { border-top: 2px dotted #94a3b8; width:80%; margin: 4px auto 0; padding-top: 4px; }
+          </style>`;
+
+        const html = `<!doctype html><html><head><meta charset="utf-8"/>${styles}</head>
+          <body>
+            <div class="wrap">
+              <h2><strong>SURAT PERJANJIAN KERJA SAMA</strong></h2>
+              <h3><strong>JASA ${project.projectType.toUpperCase()}</strong></h3>
+              <p>Pada hari ini, ${formatDate(contract.signingDate)}, bertempat di ${contract.signingLocation}, telah dibuat dan disepakati perjanjian kerja sama antara:</p>
+              <div class="section">
+                <p><strong>PIHAK PERTAMA</strong></p>
+                <table><tbody>
+                  <tr><td>Nama</td><td>: ${profile.authorizedSigner}</td></tr>
+                  <tr><td>Jabatan</td><td>: Pemilik Usaha</td></tr>
+                  <tr><td>Alamat</td><td>: ${profile.address}</td></tr>
+                  <tr><td>Nomor Telepon</td><td>: ${profile.phone}</td></tr>
+                  ${profile.idNumber ? `<tr><td>Nomor Identitas</td><td>: ${profile.idNumber}</td></tr>` : ''}
+                </tbody></table>
+                <p class="muted">Dalam hal ini bertindak atas nama perusahaannya, <strong>${profile.companyName}</strong>, selanjutnya disebut sebagai <strong>PIHAK PERTAMA</strong>.</p>
+              </div>
+              <div class="section">
+                <p><strong>PIHAK KEDUA</strong></p>
+                <table><tbody>
+                  <tr><td>Nama</td><td>: ${contract.clientName1 || client.name}</td></tr>
+                  <tr><td>Alamat</td><td>: ${contract.clientAddress1 || project.location}</td></tr>
+                  <tr><td>Nomor Telepon</td><td>: ${contract.clientPhone1 || client.phone}</td></tr>
+                  ${contract.clientName2 ? `<tr><td>Nama</td><td>: ${contract.clientName2}</td></tr>` : ''}
+                  ${contract.clientAddress2 ? `<tr><td>Alamat</td><td>: ${contract.clientAddress2}</td></tr>` : ''}
+                  ${contract.clientPhone2 ? `<tr><td>Nomor Telepon</td><td>: ${contract.clientPhone2}</td></tr>` : ''}
+                </tbody></table>
+                <p class="muted">Dalam hal ini bertindak atas nama pribadi/bersama, selanjutnya disebut sebagai <strong>PIHAK KEDUA</strong>.</p>
+              </div>
+              <div class="section">
+                <h4>PASAL 1: DEFINISI</h4>
+                <p>Pekerjaan adalah jasa ${project.projectType.toLowerCase()} yang diberikan oleh PIHAK PERTAMA untuk acara PIHAK KEDUA. Hari Pelaksanaan adalah tanggal ${formatDate(project.date)}. Lokasi Pelaksanaan adalah ${project.location}.</p>
+              </div>
+              <div class="section">
+                <h4>PASAL 2: RUANG LINGKUP PEKERJAAN</h4>
+                <p>PIHAK PERTAMA akan memberikan jasa sesuai paket ${project.packageName} yang mencakup: Durasi pemotretan ${contract.shootingDuration}, Jumlah foto ${contract.guaranteedPhotos}, ${contract.albumDetails}, File digital ${contract.digitalFilesFormat}, dan ${contract.otherItems}. PIHAK PERTAMA akan menyediakan ${contract.personnelCount}. Penyerahan hasil akhir dilakukan maksimal ${contract.deliveryTimeframe} setelah acara.</p>
+              </div>
+              <div class="section">
+                <h4>PASAL 3: HAK DAN KEWAJIBAN PIHAK PERTAMA</h4>
+                <p>Hak: Menerima pembayaran sesuai kesepakatan; Menggunakan hasil untuk promosi dengan persetujuan PIHAK KEDUA. Kewajiban: Melaksanakan pekerjaan profesional; Menyerahkan hasil tepat waktu; Menjaga privasi PIHAK KEDUA.</p>
+              </div>
+              <div class="section">
+                <h4>PASAL 4: HAK DAN KEWAJIBAN PIHAK KEDUA</h4>
+                <p>Hak: Menerima hasil pekerjaan sesuai paket; Meminta revisi minor jika ada kesalahan teknis. Kewajiban: Pembayaran sesuai jadwal; Memberikan informasi dibutuhkan; Menjamin akses kerja di lokasi.</p>
+              </div>
+              <div class="section">
+                <h4>PASAL 5: BIAYA DAN CARA PEMBAYARAN</h4>
+                <p>Total biaya jasa sebesar ${formatCurrency(project.totalCost)}. DP ${formatCurrency(project.amountPaid)} dibayarkan pada ${formatDate(contract.dpDate)}; Pelunasan ${formatCurrency(project.totalCost - project.amountPaid)} paling lambat ${formatDate(contract.finalPaymentDate)}. Transfer ke: ${profile.bankAccount}.</p>
+              </div>
+              <div class="section">
+                <h4>PASAL 6: PEMBATALAN</h4>
+                <p>${(contract.cancellationPolicy || '').replace(/\n/g, '<br/>')}</p>
+              </div>
+              <div class="section">
+                <h4>PASAL 7: PENYELESAIAN SENGKETA</h4>
+                <p>Segala sengketa diselesaikan musyawarah. Jika tidak tercapai, diselesaikan menurut hukum di wilayah ${contract.jurisdiction}.</p>
+              </div>
+              <div class="section">
+                <h4>PASAL 8: PENUTUP</h4>
+                <p>Perjanjian dibuat dalam 2 rangkap bermaterai cukup dan mempunyai kekuatan hukum yang sama.</p>
+              </div>
+              <div class="sigwrap">
+                <div class="sigbox">
+                  <div>PIHAK PERTAMA</div>
+                  ${contract.vendorSignature ? `<img class="sigimg" src="${contract.vendorSignature}" alt="TTD Vendor"/>` : `<div class="muted" style="height:90px;display:flex;align-items:center;justify-content:center;">(Menunggu TTD Vendor)</div>`}
+                  <div class="sigline">(${profile.authorizedSigner})</div>
+                </div>
+                <div class="sigbox">
+                  <div>PIHAK KEDUA</div>
+                  ${contract.clientSignature ? `<img class="sigimg" src="${contract.clientSignature}" alt="TTD Klien"/>` : `<div class="muted" style="height:90px;display:flex;align-items:center;justify-content:center;">Belum Ditandatangani</div>`}
+                  <div class="sigline">(${contract.clientName1}${contract.clientName2 ? ` & ${contract.clientName2}` : ''})</div>
+                </div>
+              </div>
+            </div>
+            <script>window.onload=()=>{window.print(); setTimeout(()=>window.close(), 300);};</script>
+          </body></html>`;
+
+        const w = window.open('', '_blank');
+        if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+    };
     
     return (
         <div className="space-y-6">
@@ -521,8 +628,8 @@ const Contracts: React.FC<ContractsProps> = ({ contracts, setContracts, clients,
                                         Tanda Tangani Kontrak
                                     </button>
                                 )}
-                                <button type="button" onClick={() => window.print()} className="button-secondary inline-flex items-center gap-2">
-                                    <PrinterIcon className="w-4 h-4"/> Cetak / Simpan PDF
+                                <button type="button" onClick={() => openContractPrintPage(selectedContract)} className="button-primary inline-flex items-center gap-2">
+                                    <PrinterIcon className="w-4 h-4"/> Cetak Kontrak
                                 </button>
                             </div>
                         </div>

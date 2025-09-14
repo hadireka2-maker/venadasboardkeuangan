@@ -630,11 +630,11 @@ export const Leads: React.FC<LeadsProps> = ({
                     <LightbulbIcon className="mx-auto h-16 w-16 text-brand-accent" />
                     <h2 className="mt-4 text-2xl font-bold text-brand-text-light">Selamat Datang di Halaman Prospek!</h2>
                     <p className="mt-2 text-brand-text-secondary max-w-lg mx-auto">Halaman ini adalah tempat Anda mengelola semua calon klien (prospek) sebelum mereka resmi menjadi proyek.</p>
-                    <button onClick={() => handleOpenModal('add')} className="mt-8 button-primary inline-flex items-center gap-2"><PlusIcon className="w-5 h-5" />Tambah Prospek Pertama Anda</button>
+                    <button onClick={() => handleOpenModal('add')} className="mt-8 button-primary inline-flex items-center gap-2" aria-label="Tambah Prospek" title="Tambah Prospek"><PlusIcon className="w-5 h-5" />Tambah Prospek</button>
                 </div>
             ) : (
                 <div className="space-y-6">
-                    <PageHeader title="Manajemen Prospek" subtitle="Kelola calon klien Anda dari kontak pertama hingga menjadi proyek."><button onClick={() => setIsInfoModalOpen(true)} className="button-secondary">Pelajari Halaman Ini</button></PageHeader>
+                    <PageHeader title="Manajemen Prospek" subtitle="Kelola calon klien Anda dari kontak pertama hingga menjadi proyek."><button onClick={() => setIsInfoModalOpen(true)} className="button-secondary" aria-label="Panduan Halaman Prospek" title="Panduan Halaman Prospek">Panduan</button></PageHeader>
                     <LeadsAnalytics leads={leads} onStatCardClick={handleStatCardClick} />
                     <div className="bg-brand-surface p-4 rounded-xl shadow-lg border border-brand-border flex flex-col md:flex-row justify-between items-center gap-4">
                         <div className="input-group flex-grow !mt-0 w-full md:w-auto"><input type="search" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="input-field !rounded-lg !border !bg-brand-bg p-2.5" placeholder=" " /><label className="input-label">Cari prospek...</label></div>
@@ -729,7 +729,7 @@ const ShareMessageModal: React.FC<ShareMessageModalProps> = ({ type, lead, userP
                 <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={8} className="input-field w-full"></textarea>
                 <div className="flex justify-between items-center pt-4 border-t border-brand-border">
                     <button onClick={handleSaveTemplate} className="button-secondary">Simpan Template Ini</button>
-                    <button onClick={handleShareToWhatsApp} className="button-primary inline-flex items-center gap-2"><Share2Icon className="w-4 h-4" /> Bagikan ke WhatsApp</button>
+                    <button onClick={handleShareToWhatsApp} className="button-primary inline-flex items-center gap-2" aria-label="Kirim via WhatsApp" title="Kirim via WhatsApp"><Share2Icon className="w-4 h-4" /> Kirim WA</button>
                 </div>
             </div>
         </Modal>

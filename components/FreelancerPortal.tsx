@@ -107,7 +107,7 @@ const FreelancerPortal: React.FC<FreelancerPortalProps> = ({ accessId, teamMembe
     }
 
     return (
-        <div className="min-h-screen bg-public-bg text-public-text-primary p-4 sm:p-6 lg:p-8">
+        <div className="template-wrapper min-h-screen bg-public-bg text-public-text-primary p-4 sm:p-6 lg:p-8">
             <div className="max-w-5xl mx-auto">
                 <header className="mb-8 p-4 sm:p-6 bg-public-surface rounded-2xl shadow-lg border border-public-border widget-animate">
                     <h1 className="text-3xl font-bold text-gradient">Portal Freelancer</h1>
@@ -165,7 +165,7 @@ const DashboardTab: React.FC<{freelancer: TeamMember, projects: Project[], teamP
 
     return (
         <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 <div className="widget-animate" style={{ animationDelay: '200ms' }}><StatCard icon={<CreditCardIcon className="w-6 h-6"/>} title="Total Fee Diterima" value={formatCurrency(stats.paidFee)} iconBgColor="bg-green-500/20" iconColor="text-green-400" /></div>
                 <div className="widget-animate" style={{ animationDelay: '300ms' }}><StatCard icon={<AlertCircleIcon className="w-6 h-6"/>} title="Fee Belum Dibayar" value={formatCurrency(stats.unpaidFee)} iconBgColor="bg-red-500/20" iconColor="text-red-400" /></div>
                 <div className="widget-animate" style={{ animationDelay: '400ms' }}><StatCard icon={<FolderKanbanIcon className="w-6 h-6"/>} title="Proyek Aktif" value={stats.activeProjects.toString()} iconBgColor="bg-blue-500/20" iconColor="text-blue-400" /></div>

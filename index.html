@@ -842,6 +842,62 @@
           font-size: 0.875rem;
         }
       }
+
+      /* Public portal specific downsizing on small phones */
+      @media (max-width: 480px) {
+        /* Slightly reduce overall text scale for public pages */
+        .public-page-body, .template-wrapper { font-size: 0.95rem; }
+
+        /* Make utility font sizes slightly smaller within public pages */
+        .public-page-body .text-xs,   .template-wrapper .text-xs   { font-size: 0.65rem; }
+        .public-page-body .text-sm,   .template-wrapper .text-sm   { font-size: 0.75rem; }
+        .public-page-body .text-base, .template-wrapper .text-base { font-size: 0.85rem; }
+        .public-page-body .text-lg,   .template-wrapper .text-lg   { font-size: 0.95rem; }
+        .public-page-body .text-xl,   .template-wrapper .text-xl   { font-size: 1.05rem; }
+        .public-page-body .text-2xl,  .template-wrapper .text-2xl  { font-size: 1.2rem; }
+        .public-page-body .text-3xl,  .template-wrapper .text-3xl  { font-size: 1.4rem; }
+
+        /* Tighter buttons only for public pages */
+        .public-page-body .button-primary,
+        .public-page-body .button-secondary,
+        .template-wrapper .button-primary,
+        .template-wrapper .button-secondary {
+          min-height: 38px;
+          padding: 0.5rem 1rem;
+          font-size: 0.75rem;
+          border-radius: 10px;
+        }
+
+        /* Compact badges and chips that often show numbers */
+        .public-page-body .badge,
+        .public-page-body .chip,
+        .public-page-body .tag,
+        .public-page-body .pill,
+        .public-page-body .rounded-full,
+        .template-wrapper .badge,
+        .template-wrapper .chip,
+        .template-wrapper .tag,
+        .template-wrapper .pill,
+        .template-wrapper .rounded-full {
+          padding: 0.25rem 0.5rem;
+          font-size: 0.7rem;
+        }
+
+        /* Common numeric/readout classes often used in public sections */
+        .public-page-body .value,
+        .public-page-body .amount,
+        .public-page-body .price,
+        .public-page-body .counter,
+        .public-page-body .stat,
+        .template-wrapper .value,
+        .template-wrapper .amount,
+        .template-wrapper .price,
+        .template-wrapper .counter,
+        .template-wrapper .stat {
+          font-size: 0.85rem;
+          line-height: 1.1;
+        }
+      }
       
       /* iPad and Tablets */
       @media (min-width: 768px) and (max-width: 1024px) {

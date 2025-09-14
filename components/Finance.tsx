@@ -8,13 +8,13 @@ import Modal from './Modal';
 import StatCard from './StatCard';
 import DonutChart from './DonutChart';
 import InteractiveCashflowChart from './InteractiveCashflowChart';
-import { PencilIcon, Trash2Icon, PlusIcon, PiggyBankIcon, LockIcon, UsersIcon, ClipboardListIcon, DollarSignIcon, ArrowUpIcon, ArrowDownIcon, CreditCardIcon, FileTextIcon, CalendarIcon, TrendingUpIcon, TrendingDownIcon, BarChart2Icon, DownloadIcon, CashIcon, StarIcon, LightbulbIcon, TargetIcon, PrinterIcon } from '../constants';
+import { PencilIcon, Trash2Icon, PlusIcon, PiggyBankIcon, LockIcon, UsersIcon, ClipboardListIcon, DollarSignIcon, ArrowUpIcon, ArrowDownIcon, CreditCardIcon, FileTextIcon, CalendarIcon, TrendingUpIcon, TrendingDownIcon, BarChart2Icon, DownloadIcon, CashIcon, StarIcon, LightbulbIcon, TargetIcon } from '../constants';
 
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
 }
 
-const downloadCSV = (headers: string[], data: (string | number)[][], filename: string) => {
+const downloadCSV = (headers: string[], data: (string | number)[][], filename: string, prefaceRows?: (string | number)[][]) => {
     // Use semicolon as delimiter (common for Excel in locales that use comma as decimal separator),
     // include UTF-8 BOM so Excel detects UTF-8 encoding, and use CRLF line endings for Windows.
     const DELIM = ';';
@@ -31,6 +31,7 @@ const downloadCSV = (headers: string[], data: (string | number)[][], filename: s
     };
 
     const csvRows = [
+        ...(prefaceRows && prefaceRows.length ? prefaceRows.map(row => row.map(quoteField).join(DELIM)) : []),
         headers.join(DELIM),
         ...data.map(row => row.map(quoteField).join(DELIM))
     ];
@@ -989,8 +990,26 @@ const Finance: React.FC<FinanceProps> = ({ transactions, setTransactions, pocket
             t.type,
             t.amount
         ]);
-        const clientName = reportFilters.client === 'all' ? 'Semua-Klien' : (reportClientOptions.find(c => c.id === reportFilters.client)?.name || 'Klien').replace(/\s+/g, '-');
-        downloadCSV(headers, data, `Laporan-Keuangan-${clientName}-${new Date().toISOString().split('T')[0]}.csv`);
+        const clientNamePlain = reportFilters.client === 'all' ? 'Semua Klien' : (reportClientOptions.find(c => c.id === reportFilters.client)?.name || 'Klien');
+        const clientNameSlug = clientNamePlain.replace(/\s+/g, '-');
+        const periodText = `${reportFilters.dateFrom || 'awal'} s/d ${reportFilters.dateTo || 'akhir'}`;
+        const totals = reportTransactions.reduce((acc, t) => {
+            if (t.type === TransactionType.INCOME) acc.income += t.amount; else if (t.type === TransactionType.EXPENSE) acc.expense += t.amount; return acc;
+        }, { income: 0, expense: 0 });
+        const net = totals.income - totals.expense;
+        const prefaceRows: (string | number)[][] = [
+            ['Judul', 'Laporan Keuangan Umum'],
+            ['Perusahaan', profile.companyName || ''],
+            ['Periode', periodText],
+            ['Klien', clientNamePlain],
+            [],
+            ['Ringkasan Total'],
+            ['Total Pemasukan', totals.income],
+            ['Total Pengeluaran', totals.expense],
+            ['Arus Kas Bersih', net],
+            []
+        ];
+        downloadCSV(headers, data, `Laporan-Keuangan-${clientNameSlug}-${new Date().toISOString().split('T')[0]}.csv`, prefaceRows);
     };
 
     const handleDownloadProfitReportCSV = () => {
@@ -1002,8 +1021,24 @@ const Finance: React.FC<FinanceProps> = ({ transactions, setTransactions, pocket
             d!.totalCost,
             d!.profit
         ]);
-        const period = `${profitReportFilters.month + 1}-${profitReportFilters.year}`;
-        downloadCSV(headers, data, `Laporan-Laba-Proyek-${period}-${new Date().toISOString().split('T')[0]}.csv`);
+        const monthName = new Date(0, profitReportFilters.month).toLocaleString('id-ID', { month: 'long' });
+        const periodPretty = `${monthName} ${profitReportFilters.year}`;
+        const totals = projectProfitabilityData.reduce((acc, d) => {
+            acc.income += d!.totalIncome; acc.cost += d!.totalCost; acc.profit += d!.profit; return acc;
+        }, { income: 0, cost: 0, profit: 0 });
+        const prefaceRows: (string | number)[][] = [
+            ['Judul', 'Laporan Laba Proyek'],
+            ['Perusahaan', profile.companyName || ''],
+            ['Periode', periodPretty],
+            [],
+            ['Ringkasan Total'],
+            ['Total Pemasukan', totals.income],
+            ['Total Biaya Produksi', totals.cost],
+            ['Total Laba Kotor', totals.profit],
+            []
+        ];
+        const periodSlug = `${profitReportFilters.year}-${String(profitReportFilters.month + 1).padStart(2, '0')}`;
+        downloadCSV(headers, data, `Laporan-Laba-Proyek-${periodSlug}-${new Date().toISOString().split('T')[0]}.csv`, prefaceRows);
     };
 
     const renderTabContent = () => {
@@ -1237,11 +1272,10 @@ const Finance: React.FC<FinanceProps> = ({ transactions, setTransactions, pocket
                              <select name="client" value={reportFilters.client} onChange={e => setReportFilters(p => ({...p, client: e.target.value}))} className="input-field !rounded-lg !border p-2.5 w-full md:w-auto"><option value="all">Semua Klien</option>{reportClientOptions.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
                             <input type="date" name="dateFrom" value={reportFilters.dateFrom} onChange={e => setReportFilters(p => ({...p, dateFrom: e.target.value}))} className="input-field !rounded-lg !border p-2.5 w-full md:w-auto"/>
                             <input type="date" name="dateTo" value={reportFilters.dateTo} onChange={e => setReportFilters(p => ({...p, dateTo: e.target.value}))} className="input-field !rounded-lg !border p-2.5 w-full md:w-auto"/>
-                            <div className="flex items-center gap-2 ml-auto">
-                                <button onClick={handleDownloadReportCSV} className="button-secondary inline-flex items-center gap-2"><DownloadIcon className="w-5 h-5"/>Unduh CSV</button>
-                                <button onClick={() => window.print()} className="button-primary inline-flex items-center gap-2"><PrinterIcon className="w-5 h-5"/>Cetak PDF</button>
-                            </div>
+                        <div className="flex items-center gap-2 ml-auto">
+                            <button onClick={handleDownloadReportCSV} className="button-secondary inline-flex items-center gap-2"><DownloadIcon className="w-5 h-5"/>Unduh CSV</button>
                         </div>
+                    </div>
                         {reportFilters.client !== 'all' ? (
                            <ClientProfitabilityReport
                                 transactions={reportTransactions}
@@ -1285,7 +1319,6 @@ const Finance: React.FC<FinanceProps> = ({ transactions, setTransactions, pocket
                             </div>
                              <div className="flex items-center gap-2 ml-auto">
                                 <button onClick={handleDownloadProfitReportCSV} className="button-secondary inline-flex items-center gap-2"><DownloadIcon className="w-5 h-5"/>Unduh CSV</button>
-                                <button onClick={() => window.print()} className="button-primary inline-flex items-center gap-2"><PrinterIcon className="w-5 h-5"/>Cetak PDF</button>
                             </div>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 non-printable">
@@ -1460,6 +1493,63 @@ const Finance: React.FC<FinanceProps> = ({ transactions, setTransactions, pocket
                 .map(([label, value], i) => ({ label, value, color: colors[i % colors.length] }));
         }, [filteredTransactions]);
     
+        const handleDownloadCSV = () => {
+            const headers = ['ID Transaksi', 'Tanggal', 'Deskripsi', 'Kategori', 'Jenis', 'Jumlah', 'Kartu/Akun'];
+            const rows = filteredTransactions.map(t => {
+                const cardLabel = (() => {
+                    const card = cards.find(c => c.id === t.cardId);
+                    if (!card) return '';
+                    return card.cardType !== CardType.TUNAI ? `${card.bankName} **** ${card.lastFourDigits}` : 'Tunai';
+                })();
+                return [
+                    t.id || '',
+                    new Date(t.date).toLocaleDateString('id-ID'),
+                    t.description || '',
+                    t.category || '',
+                    t.type === TransactionType.INCOME ? 'Pemasukan' : 'Pengeluaran',
+                    t.amount,
+                    cardLabel
+                ];
+            });
+
+            const selectedCardLabel = (() => {
+                if (filters.cardId === 'all') return 'semua-akun';
+                const c = cards.find(c => c.id === filters.cardId);
+                if (!c) return 'akun-tidak-diketahui';
+                const base = c.cardType !== CardType.TUNAI ? `${c.bankName}-${c.lastFourDigits}` : 'tunai';
+                return base.replace(/\s+/g, '-').toLowerCase();
+            })();
+
+            const dateRange = [filters.dateFrom || 'awal', filters.dateTo || 'akhir'].join('_');
+            const filename = `laporan-kartu_${selectedCardLabel}_${dateRange}.csv`;
+
+            const totals = filteredTransactions.reduce((acc, t) => {
+                if (t.type === TransactionType.INCOME) acc.income += t.amount; else if (t.type === TransactionType.EXPENSE) acc.expense += t.amount; return acc;
+            }, { income: 0, expense: 0 });
+            const net = totals.income - totals.expense;
+            const selectedCardPretty = (() => {
+                if (filters.cardId === 'all') return 'Semua Kartu/Akun';
+                const c = cards.find(c => c.id === filters.cardId);
+                if (!c) return 'Akun Tidak Diketahui';
+                return c.cardType !== CardType.TUNAI ? `${c.bankName} **** ${c.lastFourDigits}` : 'Tunai';
+            })();
+            const periodPretty = `${filters.dateFrom || 'awal'} s/d ${filters.dateTo || 'akhir'}`;
+            const prefaceRows: (string | number)[][] = [
+                ['Judul', 'Laporan Kartu/Akun'],
+                ['Perusahaan', profile.companyName || ''],
+                ['Periode', periodPretty],
+                ['Kartu/Akun', selectedCardPretty],
+                [],
+                ['Ringkasan Total'],
+                ['Total Pemasukan', totals.income],
+                ['Total Pengeluaran', totals.expense],
+                ['Arus Kas Bersih', net],
+                []
+            ];
+
+            downloadCSV(headers, rows, filename, prefaceRows);
+        };
+
         return (
             <div className="space-y-6 printable-area widget-animate">
                 <div className="bg-brand-surface p-4 rounded-xl flex flex-col md:flex-row gap-4 items-center non-printable border border-brand-border">
@@ -1470,7 +1560,7 @@ const Finance: React.FC<FinanceProps> = ({ transactions, setTransactions, pocket
                     </select>
                     <input type="date" name="dateFrom" value={filters.dateFrom} onChange={handleFilterChange} className="input-field !rounded-lg !border p-2.5 w-full md:w-auto"/>
                     <input type="date" name="dateTo" value={filters.dateTo} onChange={handleFilterChange} className="input-field !rounded-lg !border p-2.5 w-full md:w-auto"/>
-                    <button onClick={() => window.print()} className="ml-auto button-primary inline-flex items-center gap-2"><PrinterIcon className="w-5 h-5"/>Cetak</button>
+                    <button onClick={handleDownloadCSV} className="ml-auto button-primary inline-flex items-center gap-2"><DownloadIcon className="w-5 h-5"/>Unduh CSV</button>
                 </div>
                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 StatCard-container">
                     <StatCard icon={<ArrowUpIcon className="w-6 h-6"/>} title="Total Pemasukan" value={formatCurrency(reportStats.income)} iconBgColor="bg-brand-success/20" iconColor="text-brand-success" />

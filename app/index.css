@@ -144,6 +144,12 @@ html.dark .skeleton {
 
 /* Enhanced print styles */
 @media print {
+  /* Page setup for A4 portrait */
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
   /* Default print styles: hide common UI elements */
   .bottom-nav,
   .mobile-header,
@@ -159,26 +165,28 @@ html.dark .skeleton {
     font-size: 12pt !important;
     line-height: 1.4 !important;
     background-color: white !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   /*
    * Generic Print Styles for Modal Document Viewers
    * This is triggered when the body has the 'print-modal-active' class.
    */
-  .print-modal-active body > * {
+  body.print-modal-active > * {
     display: none !important;
     visibility: hidden !important;
   }
 
-  .print-modal-active div[role="dialog"],
-  .print-modal-active div[role="dialog"] > *,
-  .print-modal-active .printable-area,
-  .print-modal-active .printable-area * {
+  body.print-modal-active div[role="dialog"],
+  body.print-modal-active div[role="dialog"] > *,
+  body.print-modal-active .printable-area,
+  body.print-modal-active .printable-area * {
     display: block !important;
     visibility: visible !important;
   }
 
-  .print-modal-active div[role="dialog"] {
+  body.print-modal-active div[role="dialog"] {
       position: absolute !important;
       left: 0 !important;
       top: 0 !important;
@@ -194,7 +202,7 @@ html.dark .skeleton {
       overflow: visible !important;
   }
 
-  .print-modal-active div[role="dialog"] > div {
+  body.print-modal-active div[role="dialog"] > div {
       max-height: none !important;
       box-shadow: none !important;
       border: none !important;
@@ -202,62 +210,88 @@ html.dark .skeleton {
       margin: 0 !important;
   }
 
-  .print-modal-active #invoice-content,
-  .print-modal-active #receipt-content,
-  .print-modal-active .printable-content {
+  body.print-modal-active #invoice-content,
+  body.print-modal-active #receipt-content,
+  body.print-modal-active .printable-content {
       display: block !important;
       padding: 0 !important;
       margin: 0 !important;
       max-height: none !important;
       overflow: visible !important;
       box-shadow: none !important;
+      /* Constrain to printable width */
+      width: 100% !important;
   }
 
-  .print-modal-active #invoice-content > div,
-  .print-modal-active #receipt-content > div {
+  body.print-modal-active #invoice-content > div,
+  body.print-modal-active #receipt-content > div {
       box-shadow: none !important;
   }
 
-  .print-modal-active .non-printable {
+  body.print-modal-active .non-printable {
     display: none !important;
   }
 
   /* Force background colors and text colors to print. */
-  .print-modal-active .printable-bg-blue {
+  body.print-modal-active .printable-bg-blue {
       background-color: #2563eb !important;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
   }
+  /* Also force Tailwind-like utility classes to print correctly */
+  body.print-modal-active .bg-blue-600 { background-color: #2563eb !important; }
+  body.print-modal-active .text-white { color: #ffffff !important; }
 
-  .print-modal-active .printable-text-white {
+  body.print-modal-active .printable-text-white {
       color: white !important;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
   }
 
-  .print-modal-active .print-text-green {
+  body.print-modal-active .print-text-green {
       color: #16a34a !important;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
   }
 
-  .print-modal-active .printable-bg-green-light {
+  body.print-modal-active .printable-bg-green-light {
       background-color: rgba(34, 197, 94, 0.1) !important;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
   }
 
-  .print-modal-active .avoid-break {
+  body.print-modal-active .avoid-break {
       page-break-inside: avoid;
   }
 
-  /*
-   * Print Styles for Client Detail Summary
-   * This is triggered when the body has the 'print-client-detail-active' class.
-   */
-  .print-client-detail-active body > * {
-    display: none !important;
-    visibility: hidden !important;
+  /* Repeat table headers on new pages */
+  body.print-modal-active table thead { display: table-header-group; }
+  body.print-modal-active table tfoot { display: table-footer-group; }
+  
+  /* A4-friendly width for the main container */
+  body.print-modal-active .max-w-4xl {
+      max-width: 190mm !important; /* A4 width minus margins */
+      margin-left: auto !important;
+      margin-right: auto !important;
+  }
+
+  /* Remove viewport-constrained heights when printing */
+  body.print-modal-active .max-h-\[70vh\],
+  body.print-modal-active .max-h-\[65vh\] {
+      max-height: none !important;
+      overflow: visible !important;
+  }
+
+  /* Ensure images scale correctly when printing */
+  body.print-modal-active img {
+      max-width: 100% !important;
+      height: auto !important;
+  }
+
+  /* Safety net: keep colors in print */
+  body.print-modal-active * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
   }
 
   .print-client-detail-active div[role="dialog"],

@@ -676,9 +676,236 @@ const DocumentViewerModal: React.FC<{viewingDocument: any, onClose: any, profile
                                         Tanda Tangani Kontrak
                                     </button>
                                 )}
-                                <button type="button" onClick={() => window.print()} className="button-secondary inline-flex items-center gap-2">
-                                    <PrinterIcon className="w-4 h-4"/> Cetak / Simpan PDF
-                                </button>
+                                {viewingDocument.type === 'invoice' && (
+                                    <button type="button" onClick={() => {
+                                        const { project } = viewingDocument;
+                                        const selectedPackage = packages.find(p => p.id === project.packageId);
+                                        const subtotal = project.totalCost + (project.discountAmount || 0);
+                                        const remaining = project.totalCost - project.amountPaid;
+                                        const nowStr = new Date().toLocaleDateString('id-ID');
+                                        const styles = `
+                                          <style>
+                                            @page { size: A4 portrait; margin: 12mm; }
+                                            html, body { padding:0; margin:0; font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; color:#0f172a; }
+                                            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                                            .wrap { max-width: 190mm; margin: 10mm auto 0 auto; }
+                                            .muted { color:#64748b; }
+                                            .header { display:flex; justify-content:space-between; gap:16px; margin-bottom:32px; }
+                                            .logo { max-height:40px; max-width:160px; object-fit:contain; }
+                                            h1.title { font-size:28px; letter-spacing:2px; text-transform:uppercase; color:#94a3b8; margin:0; }
+                                            .grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:16px; }
+                                            .box { background:#f8fafc; border-radius:12px; padding:16px; }
+                                            .badge { background:#2563eb; color:#fff; border-radius:12px; padding:16px; }
+                                            .badge h3 { margin:0 0 6px 0; font-size:11px; text-transform:uppercase; color:#bfdbfe; }
+                                            .badge .amount { font-weight:800; font-size:26px; }
+                                            table { width:100%; border-collapse:collapse; }
+                                            thead th { font-size:11px; color:#64748b; text-transform:uppercase; text-align:left; padding:12px; border-bottom:2px solid #e2e8f0; }
+                                            tbody td { padding:12px; vertical-align:top; }
+                                            .right { text-align:right; }
+                                            .center { text-align:center; }
+                                            .totals { display:flex; justify-content:space-between; gap:24px; margin-top:24px; }
+                                            .sig { height:80px; border:1px dashed #cbd5e1; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size:12px; }
+                                            .sum .row { display:flex; justify-content:space-between; font-size:14px; margin:6px 0; }
+                                            .sum .row.total { font-weight:700; border-top:2px solid #cbd5e1; padding-top:8px; margin-top:8px; }
+                                            footer { margin-top:28px; padding-top:16px; border-top:2px solid #e2e8f0; }
+                                            .bar { width:100%; height:8px; background:#2563eb; border-radius:6px; margin-top:16px; }
+                                            @media print { thead { display: table-header-group; } }
+                                          </style>`;
+                                        const addOnRows = project.addOns.map((addon: any) => `
+                                            <tr>
+                                              <td>- ${addon.name}</td>
+                                              <td class=\"center\">1</td>
+                                              <td class=\"right\">${formatCurrency(addon.price)}</td>
+                                              <td class=\"right\">${formatCurrency(addon.price)}</td>
+                                            </tr>
+                                        `).join('');
+                                        const html = `<!doctype html><html><head><meta charset=\"utf-8\"/>${styles}</head>
+                                          <body>
+                                            <div class=\"wrap\">
+                                              <div>
+                                                <div class=\"header\">
+                                                  <div>
+                                                    ${profile.logoBase64 ? `<img class="logo" src="${profile.logoBase64}" alt="Logo"/>` : `<div style="font-weight:800;font-size:22px;">${profile.companyName}</div>`}
+                                                    <div class=\"muted\" style=\"font-size:12px;\">${profile.address || ''}</div>
+                                                    <div class=\"muted\" style=\"font-size:12px;\">${profile.phone || ''} | ${profile.email || ''}</div>
+                                                  </div>
+                                                  <div style=\"text-align:right;\">
+                                                    <h1 class=\"title\">INVOICE</h1>
+                                                    <div class=\"muted\" style=\"font-size:12px;\">No: <strong>INV-${project.id.slice(-6)}</strong></div>
+                                                    <div class=\"muted\" style=\"font-size:12px;\">Tanggal: <strong>${nowStr}</strong></div>
+                                                  </div>
+                                                </div>
+                                                <div class=\"grid\">
+                                                  <div class=\"box\">
+                                                    <div style=\"font-size:11px; text-transform:uppercase; color:#94a3b8; margin-bottom:6px;\">Ditagihkan Kepada</div>
+                                                    <div style=\"font-weight:700;\">${client.name}</div>
+                                                    <div class=\"muted\" style=\"font-size:12px;\">${client.email}</div>
+                                                    <div class=\"muted\" style=\"font-size:12px;\">${client.phone}</div>
+                                                  </div>
+                                                  <div class=\"box\">
+                                                    <div style=\"font-size:11px; text-transform:uppercase; color:#94a3b8; margin-bottom:6px;\">Diterbitkan Oleh</div>
+                                                    <div style=\"font-weight:700;\">${profile.companyName}</div>
+                                                    <div class=\"muted\" style=\"font-size:12px;\">${profile.email}</div>
+                                                    <div class=\"muted\" style=\"font-size:12px;\">${profile.phone}</div>
+                                                  </div>
+                                                </div>
+                                                <div class=\"badge\">
+                                                  <h3>Sisa Tagihan</h3>
+                                                  <div class=\"amount\">${formatCurrency(remaining)}</div>
+                                                  <div style=\"font-size:12px; color:#bfdbfe; margin-top:4px;\">Jatuh Tempo: ${new Date(project.date).toLocaleDateString('id-ID', { year:'numeric', month:'long', day:'numeric' })}</div>
+                                                </div>
+                                                <div style=\"margin-top:16px;\">
+                                                  <table>
+                                                    <thead>
+                                                      <tr>
+                                                        <th>Deskripsi</th><th class=\"center\">Jml</th><th class=\"right\">Harga</th><th class=\"right\">Total</th>
+                                                      </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                      <tr>
+                                                        <td><div style=\"font-weight:600;\">${project.packageName}</div><div class=\"muted\" style=\"font-size:12px;\">${(selectedPackage?.digitalItems || []).join(', ')}</div></td>
+                                                        <td class=\"center\">1</td>
+                                                        <td class=\"right\">${formatCurrency(selectedPackage?.price || 0)}</td>
+                                                        <td class=\"right\">${formatCurrency(selectedPackage?.price || 0)}</td>
+                                                      </tr>
+                                                      ${addOnRows}
+                                                    </tbody>
+                                                  </table>
+                                                </div>
+                                                <div class=\"totals\">
+                                                  <div style=\"flex:1;\">
+                                                    <div style=\"font-weight:600; color:#475569; margin-bottom:6px;\">Tanda Tangan</div>
+                                                    ${project.invoiceSignature ? `<img src="${project.invoiceSignature}" style="height:90px;max-width:100%;display:block;object-fit:contain;"/>` : `<div class="sig">Belum Ditandatangani</div>`}
+                                                  </div>
+                                                  <div class=\"sum\" style=\"flex:1; font-size:14px;\">
+                                                    <div class=\"row\"><span class=\"muted\">Subtotal</span><span><strong>${formatCurrency(subtotal)}</strong></span></div>
+                                                    ${project.discountAmount && project.discountAmount > 0 ? `<div class=\\\"row\\\"><span class=\\\"muted\\\">Diskon</span><span style=\\\"color:#16a34a;\\\">-${formatCurrency(project.discountAmount)}</span></div>` : ''}
+                                                    <div class=\"row\"><span class=\"muted\">Telah Dibayar</span><span>-${formatCurrency(project.amountPaid)}</span></div>
+                                                    <div class=\"row total\"><span>Sisa Tagihan</span><span>${formatCurrency(remaining)}</span></div>
+                                                  </div>
+                                                </div>
+                                                <footer>
+                                                  <div class=\"muted\" style=\"font-size:12px; text-align:center;\">Jika ada pertanyaan, hubungi kami di ${profile.phone || ''}</div>
+                                                  <div class=\"bar\"></div>
+                                                </footer>
+                                              </div>
+                                            </div>
+                                            <script>window.onload=()=>{window.print(); setTimeout(()=>window.close(), 300);};</script>
+                                          </body></html>`;
+                                        const w = window.open('', '_blank');
+                                        if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+                                    }} className="button-primary inline-flex items-center gap-2">
+                                        <PrinterIcon className="w-4 h-4"/> Cetak/PDF
+                                    </button>
+                                )}
+                                {viewingDocument.type === 'contract' && (
+                                    <button type="button" onClick={() => {
+                                        const contract = viewingDocument.data as Contract;
+                                        const project = viewingDocument.project as Project;
+                                        const styles = `
+                                          <style>
+                                            @page { size: A4 portrait; margin: 12mm; }
+                                            html, body { padding:0; margin:0; font-family: Georgia, 'Times New Roman', serif; color:#0f172a; line-height:1.6; }
+                                            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                                            .wrap { max-width: 190mm; margin: 10mm auto 0 auto; }
+                                            h2 { font-size: 18px; margin: 0 0 4px 0; text-align:center; }
+                                            h3 { font-size: 16px; margin: 0 0 16px 0; text-align:center; }
+                                            h4 { font-size: 14px; margin: 12px 0; text-align:center; }
+                                            .muted { color:#475569; }
+                                            table { border-collapse: collapse; }
+                                            td { padding: 2px 4px; vertical-align: top; }
+                                            .section { margin: 10px 0; }
+                                            .sigwrap { display:flex; justify-content:space-between; align-items:flex-end; margin-top:32px; }
+                                            .sigbox { text-align:center; width:45%; }
+                                            .sigimg { height: 90px; object-fit: contain; }
+                                            .sigline { border-top: 2px dotted #94a3b8; width:80%; margin: 4px auto 0; padding-top: 4px; }
+                                          </style>`;
+                                        const html = `<!doctype html><html><head><meta charset=\"utf-8\"/>${styles}</head>
+                                          <body>
+                                            <div class=\"wrap\">
+                                              <h2><strong>SURAT PERJANJIAN KERJA SAMA</strong></h2>
+                                              <h3><strong>JASA ${project.projectType.toUpperCase()}</strong></h3>
+                                              <p>Pada hari ini, ${new Date(contract.signingDate).toLocaleDateString('id-ID', { year:'numeric', month:'long', day:'numeric' })}, bertempat di ${contract.signingLocation}, telah dibuat dan disepakati perjanjian kerja sama antara:</p>
+                                              <div class=\"section\">
+                                                <p><strong>PIHAK PERTAMA</strong></p>
+                                                <table>
+                                                  <tbody>
+                                                    <tr><td>Nama</td><td>: ${profile.authorizedSigner}</td></tr>
+                                                    <tr><td>Jabatan</td><td>: Pemilik Usaha</td></tr>
+                                                    <tr><td>Alamat</td><td>: ${profile.address}</td></tr>
+                                                    <tr><td>Nomor Telepon</td><td>: ${profile.phone}</td></tr>
+                                                    ${profile.idNumber ? `<tr><td>Nomor Identitas</td><td>: ${profile.idNumber}</td></tr>` : ''}
+                                                  </tbody>
+                                                </table>
+                                                <p class=\"muted\">Dalam hal ini bertindak atas nama perusahaannya, <strong>${profile.companyName}</strong>, selanjutnya disebut sebagai <strong>PIHAK PERTAMA</strong>.</p>
+                                              </div>
+                                              <div class=\"section\">
+                                                <p><strong>PIHAK KEDUA</strong></p>
+                                                <table>
+                                                  <tbody>
+                                                    <tr><td>Nama</td><td>: ${contract.clientName1}</td></tr>
+                                                    <tr><td>Alamat</td><td>: ${contract.clientAddress1}</td></tr>
+                                                    <tr><td>Nomor Telepon</td><td>: ${contract.clientPhone1}</td></tr>
+                                                    ${contract.clientName2 ? `<tr><td>Nama</td><td>: ${contract.clientName2}</td></tr>` : ''}
+                                                    ${contract.clientAddress2 ? `<tr><td>Alamat</td><td>: ${contract.clientAddress2}</td></tr>` : ''}
+                                                    ${contract.clientPhone2 ? `<tr><td>Nomor Telepon</td><td>: ${contract.clientPhone2}</td></tr>` : ''}
+                                                  </tbody>
+                                                </table>
+                                                <p class=\"muted\">Dalam hal ini bertindak atas nama pribadi/bersama, selanjutnya disebut sebagai <strong>PIHAK KEDUA</strong>.</p>
+                                              </div>
+                                              <div class=\"section\">
+                                                <h4>PASAL 1: DEFINISI</h4>
+                                                <p>Pekerjaan adalah jasa ${project.projectType.toLowerCase()} yang diberikan oleh PIHAK PERTAMA untuk acara PIHAK KEDUA. Hari Pelaksanaan adalah tanggal ${new Date(project.date).toLocaleDateString('id-ID', { year:'numeric', month:'long', day:'numeric' })}. Lokasi Pelaksanaan adalah ${project.location}.</p>
+                                              </div>
+                                              <div class=\"section\">
+                                                <h4>PASAL 2: RUANG LINGKUP PEKERJAAN</h4>
+                                                <p>PIHAK PERTAMA akan memberikan jasa sesuai paket ${project.packageName} yang mencakup: Durasi pemotretan ${contract.shootingDuration}, Jumlah foto ${contract.guaranteedPhotos}, ${contract.albumDetails}, File digital ${contract.digitalFilesFormat}, dan ${contract.otherItems}. PIHAK PERTAMA akan menyediakan ${contract.personnelCount}. Penyerahan hasil akhir dilakukan maksimal ${contract.deliveryTimeframe} setelah acara.</p>
+                                              </div>
+                                              <div class=\"section\">
+                                                <h4>PASAL 3: HAK DAN KEWAJIBAN PIHAK PERTAMA</h4>
+                                                <p>Hak: Menerima pembayaran sesuai kesepakatan; Menggunakan hasil untuk promosi dengan persetujuan PIHAK KEDUA. Kewajiban: Melaksanakan pekerjaan profesional; Menyerahkan hasil tepat waktu; Menjaga privasi PIHAK KEDUA.</p>
+                                              </div>
+                                              <div class=\"section\">
+                                                <h4>PASAL 4: HAK DAN KEWAJIBAN PIHAK KEDUA</h4>
+                                                <p>Hak: Menerima hasil pekerjaan sesuai paket; Meminta revisi minor jika ada kesalahan teknis. Kewajiban: Pembayaran sesuai jadwal; Memberikan informasi dibutuhkan; Menjamin akses kerja di lokasi.</p>
+                                              </div>
+                                              <div class=\"section\">
+                                                <h4>PASAL 5: BIAYA DAN CARA PEMBAYARAN</h4>
+                                                <p>Total biaya jasa sebesar ${new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(project.totalCost)}. DP ${new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(project.amountPaid)} dibayarkan pada ${new Date(contract.dpDate).toLocaleDateString('id-ID', { year:'numeric', month:'long', day:'numeric' })}; Pelunasan ${new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(project.totalCost - project.amountPaid)} paling lambat ${new Date(contract.finalPaymentDate).toLocaleDateString('id-ID', { year:'numeric', month:'long', day:'numeric' })}. Transfer ke: ${profile.bankAccount}.</p>
+                                              </div>
+                                              <div class=\"section\">
+                                                <h4>PASAL 6: PEMBATALAN</h4>
+                                                <p>${(contract.cancellationPolicy || '').replace(/\n/g, '<br/>')}</p>
+                                              </div>
+                                              <div class=\"section\">
+                                                <h4>PASAL 7: PENYELESAIAN SENGKETA</h4>
+                                                <p>Segala sengketa diselesaikan musyawarah. Jika tidak tercapai, diselesaikan menurut hukum di wilayah ${contract.jurisdiction}.</p>
+                                              </div>
+                                              <div class=\"section\">
+                                                <h4>PASAL 8: PENUTUP</h4>
+                                                <p>Perjanjian dibuat dalam 2 rangkap bermaterai cukup dan mempunyai kekuatan hukum yang sama.</p>
+                                              </div>
+                                              <div class=\"sigwrap\">
+                                                <div class=\"sigbox\">
+                                                  <div>PIHAK PERTAMA</div>
+                                                  ${contract.vendorSignature ? `<img class="sigimg" src="${contract.vendorSignature}" alt="TTD Vendor"/>` : `<div class="muted" style="height:90px;display:flex;align-items:center;justify-content:center;">(Menunggu TTD Vendor)</div>`}
+                                                  <div class=\"sigline\">(${profile.authorizedSigner})</div>
+                                                </div>
+                                                <div class=\"sigbox\">
+                                                  <div>PIHAK KEDUA</div>
+                                                  ${contract.clientSignature ? `<img class="sigimg" src="${contract.clientSignature}" alt="TTD Klien"/>` : `<div class="muted" style="height:90px;display:flex;align-items:center;justify-content:center;">Belum Ditandatangani</div>`}
+                                                  <div class=\"sigline\">(${contract.clientName1}${contract.clientName2 ? ` & ${contract.clientName2}` : ''})</div>
+                                                </div>
+                                              </div>
+                                            </div>
+                                            <script>window.onload=()=>{window.print(); setTimeout(()=>window.close(), 300);};</script>
+                                          </body></html>`;
+                                        const w = window.open('', '_blank');
+                                        if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+                                    }} className="button-primary inline-flex items-center gap-2">
+                                        <PrinterIcon className="w-4 h-4"/> Cetak Kontrak
+                                    </button>
+                                )}
                             </div>
                         </div>
                      </div>

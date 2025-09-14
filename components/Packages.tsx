@@ -272,8 +272,13 @@ const Packages: React.FC<PackagesProps> = ({ packages, setPackages, addOns, setA
             <PageHeader title="Manajemen Paket & Add-On" subtitle="Kelola semua paket layanan dan item tambahan yang Anda tawarkan.">
                 <div className="flex items-center gap-2">
                     <button onClick={() => setIsInfoModalOpen(true)} className="button-secondary">Pelajari Halaman Ini</button>
-                    <button onClick={() => setIsShareModalOpen(true)} className="button-secondary inline-flex items-center gap-2">
-                        <Share2Icon className="w-4 h-4" /> Bagikan Halaman Paket
+                    <button 
+                        onClick={() => setIsShareModalOpen(true)} 
+                        className="button-secondary inline-flex items-center justify-center gap-2"
+                        aria-label="Bagikan Halaman Paket"
+                        title="Bagikan Halaman Paket"
+                    >
+                        <Share2Icon className="w-4 h-4" /> Bagikan
                     </button>
                     <button onClick={() => handleOpenModal('add')} className="button-primary inline-flex items-center gap-2">
                         <PlusIcon className="w-5 h-5"/> Tambah Paket
@@ -380,7 +385,16 @@ const Packages: React.FC<PackagesProps> = ({ packages, setPackages, addOns, setA
             <Modal isOpen={isShareModalOpen} onClose={() => setIsShareModalOpen(false)} title="Bagikan Halaman Paket Publik">
                 <p className="text-sm text-brand-text-secondary mb-4">Bagikan tautan ini kepada calon klien untuk melihat semua paket yang Anda tawarkan.</p>
                 <div className="input-group"><input type="text" readOnly value={publicPackagesUrl} className="input-field !bg-brand-input" /><label className="input-label">Tautan Publik</label></div>
-                <div className="text-right mt-4"><button onClick={copyPackagesLinkToClipboard} className="button-primary">Salin Tautan</button></div>
+                <div className="text-right mt-4">
+                    <button 
+                        onClick={copyPackagesLinkToClipboard} 
+                        className="button-primary inline-flex items-center justify-center gap-2"
+                        aria-label="Salin tautan halaman paket"
+                        title="Salin tautan"
+                    >
+                        Salin Tautan
+                    </button>
+                </div>
             </Modal>
             
             <Modal isOpen={isInfoModalOpen} onClose={() => setIsInfoModalOpen(false)} title="Panduan Halaman Paket">

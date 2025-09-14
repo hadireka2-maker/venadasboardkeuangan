@@ -57,7 +57,7 @@ const PublicFeedbackForm: React.FC<PublicFeedbackFormProps> = ({ setClientFeedba
 
     if (isSubmitted) {
         return (
-            <div className="flex items-center justify-center min-h-screen bg-brand-bg p-4">
+            <div className="template-wrapper flex items-center justify-center min-h-screen bg-brand-bg p-4">
                 <div className="w-full max-w-lg p-8 text-center bg-brand-surface rounded-2xl shadow-lg border border-brand-border">
                     <h1 className="text-2xl font-bold text-gradient">Terima Kasih!</h1>
                     <p className="mt-4 text-brand-text-primary">Saran dan masukan Anda sangat berharga bagi kami. Tim kami akan segera meninjaunya untuk menjadi lebih baik lagi.</p>
@@ -68,7 +68,7 @@ const PublicFeedbackForm: React.FC<PublicFeedbackFormProps> = ({ setClientFeedba
     }
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-brand-bg p-4">
+        <div className="template-wrapper flex items-center justify-center min-h-screen bg-brand-bg p-4">
             <div className="w-full max-w-2xl mx-auto">
                  <div className="bg-brand-surface p-8 rounded-2xl shadow-lg border border-brand-border">
                     <div className="text-center mb-8">

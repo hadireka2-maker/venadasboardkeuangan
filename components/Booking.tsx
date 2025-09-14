@@ -312,9 +312,14 @@ const Booking: React.FC<BookingProps> = ({ leads, clients, projects, setProjects
         <div className="space-y-6">
             <PageHeader title="Daftar Booking" subtitle="Konfirmasi booking baru dan lihat riwayat booking yang sudah dikonfirmasi.">
                 <div className="flex items-center gap-2">
-                    <button onClick={() => setIsInfoModalOpen(true)} className="button-secondary">Pelajari Halaman Ini</button>
-                    <button onClick={() => setIsShareModalOpen(true)} className="button-secondary inline-flex items-center gap-2">
-                        <Share2Icon className="w-4 h-4" /> Bagikan Form Booking
+                    <button onClick={() => setIsInfoModalOpen(true)} className="button-secondary" aria-label="Panduan Halaman Booking" title="Panduan Halaman Booking">Panduan</button>
+                    <button 
+                        onClick={() => setIsShareModalOpen(true)} 
+                        className="button-secondary inline-flex items-center justify-center gap-2"
+                        aria-label="Bagikan Form Booking"
+                        title="Bagikan Form Booking"
+                    >
+                        <Share2Icon className="w-4 h-4" /> Bagikan
                     </button>
                 </div>
             </PageHeader>
@@ -507,8 +512,20 @@ const Booking: React.FC<BookingProps> = ({ leads, clients, projects, setProjects
                     <div id="booking-form-qrcode" className="p-4 bg-white rounded-lg inline-block mx-auto"></div>
                     <p className="text-xs text-brand-text-secondary mt-4 break-all">{publicBookingFormUrl}</p>
                     <div className="flex items-center gap-2 mt-6">
-                        <button onClick={copyBookingLinkToClipboard} className="button-secondary w-full">Salin Tautan</button>
-                        <button onClick={downloadBookingQrCode} className="button-primary w-full inline-flex items-center justify-center gap-2">
+                        <button 
+                            onClick={copyBookingLinkToClipboard} 
+                            className="button-secondary w-full"
+                            aria-label="Salin tautan formulir booking"
+                            title="Salin tautan"
+                        >
+                            Salin Tautan
+                        </button>
+                        <button 
+                            onClick={downloadBookingQrCode} 
+                            className="button-primary w-full inline-flex items-center justify-center gap-2"
+                            aria-label="Unduh kode QR formulir booking"
+                            title="Unduh QR"
+                        >
                             <DownloadIcon className="w-4 h-4" /> Unduh QR
                         </button>
                     </div>

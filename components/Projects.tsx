@@ -677,10 +677,10 @@ const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ selectedProject
                          <div className="space-y-6">
                             <div>
                                 <h4 className="font-semibold text-gradient mb-3">Ringkasan Keuangan Proyek (Aktual)</h4>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    <StatCard icon={<ArrowUpIconStat />} title="Total Pemasukan Aktual" value={formatCurrency(actualIncome)} iconBgColor="bg-green-500/20" iconColor="text-green-400" />
-                                    <StatCard icon={<ArrowDownIconStat />} title="Total Pengeluaran Aktual" value={formatCurrency(actualExpense)} iconBgColor="bg-red-500/20" iconColor="text-red-400" />
-                                    <StatCard icon={<DollarSignIcon />} title="Laba Aktual" value={formatCurrency(actualProfit)} iconBgColor="bg-blue-500/20" iconColor="text-blue-400" />
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                    <StatCard icon={<ArrowUpIconStat className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />} title="Total Pemasukan Aktual" value={formatCurrency(actualIncome)} iconBgColor="bg-green-500/20" iconColor="text-green-400" />
+                                    <StatCard icon={<ArrowDownIconStat className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />} title="Total Pengeluaran Aktual" value={formatCurrency(actualExpense)} iconBgColor="bg-red-500/20" iconColor="text-red-400" />
+                                    <StatCard icon={<DollarSignIcon className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />} title="Laba Aktual" value={formatCurrency(actualProfit)} iconBgColor="bg-blue-500/20" iconColor="text-blue-400" />
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
